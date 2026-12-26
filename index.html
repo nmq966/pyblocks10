@@ -90,9 +90,21 @@ aside .panel:last-of-type{flex:none;height:120px}
 @media(max-width:800px){#rail{flex-direction:row}#page{position:static;display:block}#info{margin-top:8px}}
 .blocklyTrash{translate:8px 0}
 #exam{position:absolute;inset:8px 8px 8px 92px;z-index:90;overflow:auto;background:#fff;border-radius:8px;padding:16px 28px}
-#exam[hidden]{display:none}#exam p,#exam label{white-space:pre-wrap}#exam label{cursor:pointer;margin-right:12px}
-#exam input:not([type]),#exam select,#exam button{font:inherit;margin:0 8px 8px 0;padding:6px 10px}
-#exam .card{border:1px solid #dde3ee}
+#exam[hidden],#warn[hidden],#back[hidden]{display:none}
+#exam h1,#exam .who{text-align:center;margin:4px 0}#exam h1{font-size:34px;color:#24527a}
+#exam p,#exam label,#exam .ds span{white-space:pre-wrap}#exam label{cursor:pointer;margin-right:14px}
+#exam button,#exam input:not([type]){font:inherit;padding:6px 12px}
+.login{text-align:center;margin:12px}.login input{margin-right:8px}#exam .pick{display:block;margin:10px auto;min-width:320px}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 210px;gap:18px;align-items:start}
+.wrap nav{position:sticky;top:0;background:#f1f4f9;border-radius:8px;padding:10px;margin-top:12px}
+.wrap nav div{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
+#exam nav button{padding:6px 0}#exam nav .ok{background:#bbf7d0}#exam nav .flag{border:3px solid #dc2626}
+#exam .card{border:1px solid #dde3ee}#exam .flagbtn{float:right;margin-left:8px}
+.ds{display:grid;grid-template-columns:minmax(0,1fr) 90px 80px;padding:4px 0;border-bottom:1px solid #eef1f6}
+#exam #send{display:block;margin:36px auto 16px;font-size:22px;font-weight:700;padding:14px 48px;background:#15803d;color:#fff}
+#back button{width:100%;background:#3776ab;color:#fff;font-weight:700;padding:10px}
+#warn{position:fixed;inset:0;z-index:200;background:#7f1d1dcc;display:grid;place-items:center}
+#warn div{background:#fff;padding:20px 28px;border-radius:10px;text-align:center}#warn button{font:inherit;margin:0 8px;padding:8px 16px}
 #clock{margin-left:auto;font-size:24px;color:#b91c1c}
 </style>
 </head>
