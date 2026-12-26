@@ -1,0 +1,578 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PyBlocks 10</title>
+<script src="https://cdn.jsdelivr.net/npm/blockly@11.2.2/blockly_compressed.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/blockly@11.2.2/blocks_compressed.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/blockly@11.2.2/python_compressed.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/blockly@11.2.2/msg/vi.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/skulpt@1.2.0/dist/skulpt.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/skulpt@1.2.0/dist/skulpt-stdlib.js"></script>
+<style>
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{display:flex;flex-direction:column;font:15px "Segoe UI",system-ui,sans-serif;background:#eef1f6;color:#17213a}
+header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 12px;background:#fff;border-bottom:3px solid #3776ab}
+h1{font-size:20px;margin:0 auto 0 0;color:#24527a}
+button{font:inherit;padding:6px 12px;border:1px solid #b9c3d3;border-radius:6px;background:#fff;cursor:pointer}
+button:disabled{opacity:.5}
+#run{background:#15803d;border-color:#15803d;color:#fff;font-weight:700}
+main{flex:1;min-height:0;display:grid;grid-template-columns:58fr 42fr;gap:8px;padding:8px}
+#blocks{min-height:0;min-width:0;background:#fff}
+aside{display:grid;grid-template-rows:1fr 1fr;gap:8px;min-height:0;min-width:0}
+.panel{display:flex;flex-direction:column;gap:6px;min-height:0;background:#fff;border-radius:8px;padding:8px}
+.bar{display:flex;justify-content:space-between;align-items:center;font-weight:600}
+textarea,#out{font:15px/1.5 Consolas,monospace;border:1px solid #cbd3e0;border-radius:6px;padding:8px;width:100%}
+#code{flex:1;resize:none;white-space:pre;background:#f7f9fc}
+#code:not([readonly]){background:#fffbe8;border-color:#d99e00}
+#stdin{height:64px;resize:vertical;flex:none}
+#out{flex:1;margin:0;overflow:auto;white-space:pre-wrap}
+.err{color:#b91c1c;font-weight:700}
+@media(max-width:800px){body{display:block}main{display:block}#blocks{height:65vh}aside{display:block}.panel{height:380px;margin-top:8px}}
+.blocklyToolboxDiv{border-right:1px solid #dde3ee;padding:6px}
+.blocklyTreeRow{height:36px;line-height:36px;margin-bottom:4px;border-radius:8px}
+.blocklyTreeRow:hover{background:#eef2fb}
+.blocklyTreeLabel{font:600 14px "Segoe UI",system-ui,sans-serif}
+#meta{display:flex;gap:8px;width:100%}#meta input{font:inherit;padding:5px 8px;border:1px solid #cbd3e0;border-radius:6px}#desc{flex:1}
+select{font:inherit}
+#out input{font:inherit;border:2px solid #3776ab;border-radius:4px;padding:2px 6px}
+.blocklySelected>.blocklyPath,.blocklyPathSelected{stroke:#000!important;stroke-width:3px!important}
+path[filter*="SelectedGlow"]{filter:none!important;stroke:#000!important;stroke-width:3px!important;fill:none!important}
+#editor{flex:1;min-height:0;display:flex}
+#nums{margin:0;padding:9px 8px;overflow:hidden;text-align:right;color:#8a96ab;background:#e9eef6;border-radius:6px 0 0 6px;font:15px/1.5 Consolas,monospace;min-width:42px}
+#editor #code{border-radius:0 6px 6px 0;line-height:1.5}
+#errors{flex:1;margin:0;overflow:auto;white-space:pre-wrap;font:15px/1.5 Consolas,monospace;border:1px solid #cbd3e0;border-radius:6px;padding:8px;color:#64748b}
+#errors.err{color:#b91c1c;background:#fef2f2}
+#console{position:fixed;inset:0;z-index:100;background:rgba(10,15,30,.6);display:flex;align-items:center;justify-content:center;padding:16px}
+#console[hidden]{display:none}
+.win{width:min(860px,100%);height:min(560px,100%);display:flex;flex-direction:column;background:#111827;border-radius:10px;overflow:hidden;box-shadow:0 20px 50px #0008}
+.win .bar{padding:8px 12px;background:#1f2937;color:#e5e7eb}
+#console #out{flex:1;margin:0;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:none;border:0;border-radius:0;color:#e5e7eb;font:18px/1.6 Consolas,monospace;padding:12px}
+#console #out input{font:inherit;background:none;border:0;outline:0;color:#4ade80;padding:0;min-width:8ch;width:60%;caret-color:#4ade80}
+#console .err{color:#f87171}
+#page{position:fixed;inset:0;z-index:50;overflow:auto;background:#eef1f6;padding:16px}
+#page[hidden]{display:none}
+.sheet{max-width:820px;margin:auto}
+.card{background:#fff;border-radius:10px;padding:14px 16px;margin-top:12px}
+.card h3{margin:0 0 6px}
+.card pre{background:#f1f4f9;padding:10px;border-radius:6px;overflow-x:auto;font:15px/1.5 Consolas,monospace}
+#submit{background:#3776ab;color:#fff;font-weight:700}
+header{gap:14px;padding:6px 14px}
+header h1{margin:0;display:flex;align-items:center;font:900 34px/1 "Segoe UI Black","Trebuchet MS",system-ui,sans-serif;letter-spacing:-1px}
+.py{color:#fff;background:#3776ab;padding:5px 9px 7px;border-radius:10px 0 0 10px}
+.bl{color:#3b2f00;background:#ffd43b;padding:5px 10px 7px;border-radius:0 10px 10px 0}
+.ten{color:#fff;background:#e6732e;font-size:30px;width:50px;height:50px;display:grid;place-items:center;letter-spacing:-2px;border-radius:50%;margin-left:6px;transform:rotate(8deg);box-shadow:0 3px 0 #a94d17}
+.sub{color:#64748b;font-weight:600}
+main{position:relative;grid-template-columns:76px minmax(0,58fr) minmax(0,42fr)}
+#rail{display:flex;flex-direction:column;gap:6px}
+#rail button{padding:10px 2px;font-size:22px}#rail span{display:block;font-size:12px;font-weight:600}
+#rail button.on,#toc button.on{background:#3776ab;border-color:#3776ab;color:#fff}
+aside{display:flex;flex-direction:column}
+#info+.panel{flex:1;min-height:0}
+aside .panel:last-of-type{flex:none;height:120px}
+#info{background:#fff;border-radius:8px;padding:8px 12px;max-height:130px;overflow:auto}
+#info h2{font-size:18px;margin:0;color:#24527a}#title:empty::before{content:"Bài tự do"}#info p{margin:4px 0 0}
+#tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+#tools button{padding:5px 9px}
+#page{z-index:90;position:absolute;inset:8px 8px 8px 92px;padding:0;display:grid;grid-template-columns:240px minmax(0,1fr);background:#fff;border-radius:8px;overflow:hidden}
+#page[hidden]{display:none}
+#toc{overflow:auto;background:#f1f4f9;padding:10px}#toc h4{margin:6px 4px}
+#toc button{display:block;width:100%;text-align:left;border:0;background:none;margin-bottom:2px}
+#body{overflow:auto;padding:20px 32px;max-width:860px;font-size:17px;line-height:1.6}
+#body h2{font-size:30px;margin:0 0 8px}#body h3{margin:16px 0 6px;font-size:18px}
+#body pre{margin:0;background:#f1f4f9;border-left:5px solid #3776ab;padding:10px 14px;font:16px/1.5 Consolas,monospace;overflow-x:auto}
+#body pre.kq{background:#111827;color:#e5e7eb;border-color:#ffd43b}
+#body>button{margin-top:12px;background:#15803d;border-color:#15803d;color:#fff;font-weight:700}
+.note{background:#fff8d6;padding:10px 14px;border-radius:8px}
+.pn{display:flex;justify-content:space-between;margin-top:20px}
+@media(max-width:800px){#rail{flex-direction:row}#page{position:static;display:block}#info{margin-top:8px}}
+.blocklyTrash{translate:8px 0}
+#exam{position:absolute;inset:8px 8px 8px 92px;z-index:90;overflow:auto;background:#fff;border-radius:8px;padding:16px 28px}
+#exam[hidden]{display:none}#exam p,#exam label{white-space:pre-wrap}#exam label{cursor:pointer;margin-right:12px}
+#exam input:not([type]),#exam select,#exam button{font:inherit;margin:0 8px 8px 0;padding:6px 10px}
+#exam .card{border:1px solid #dde3ee}
+#clock{margin-left:auto;font-size:24px;color:#b91c1c}
+</style>
+</head>
+<body>
+
+<header><h1 aria-label="PyBlocks 10"><span class="py">Py</span><span class="bl">Blocks</span><span class="ten">10</span></h1><span class="sub">Kéo thả khối · Học Python</span></header>
+<main>
+<nav id="rail"><button data-v="blocks" class="on">🧩<span>Khối lệnh</span></button><button data-v="learn">📖<span>Học</span></button><button data-v="practice">📝<span>Luyện tập</span></button></nav>
+<div id="blocks"></div>
+<aside>
+<section id="info"><h2 id="title"></h2><p id="desc"></p></section>
+<section class="panel">
+<div class="bar">Code Python <button id="lock">🔒 Đang khóa</button></div>
+<div id="editor"><pre id="nums" aria-hidden="true"></pre><textarea id="code" readonly spellcheck="false" wrap="off" aria-label="Code Python"></textarea></div>
+</section>
+<div id="tools"><button id="run">Chạy code ▶</button><button id="submit" hidden>✔ Nộp bài</button><button id="save">Lưu bài (.json)</button><button id="open">Mở bài (.json / .py)</button><button id="down">Tải file .py</button><button id="copy">Copy .py</button><button id="clear">Xóa workspace</button><label>Giới hạn <select id="limit"><option value="5">5 giây</option><option value="15" selected>15 giây</option><option value="60">60 giây</option></select></label><input id="file" type="file" accept=".json,.py" hidden></div>
+<section class="panel">
+<b>Báo lỗi</b>
+<pre id="errors" aria-live="polite">Chưa có lỗi.</pre>
+</section>
+</aside>
+<div id="page" hidden><div id="toc"></div><article id="body"></article></div>
+</main>
+
+<div id="console" hidden role="dialog" aria-label="Console">
+<div class="win">
+<div class="bar"><span>Console Python</span><span><button id="again">Chạy lại</button> <button id="stop" disabled>Dừng ■</button> <button id="close">Đóng ✕</button></span></div>
+<pre id="out" aria-live="polite"></pre>
+</div>
+</div>
+<script src="noidung.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const G=python.pythonGenerator;
+G.INDENT='    ';
+Object.assign(Blockly.Msg,{CONTROLS_IF_MSG_IF:'nếu (if)',CONTROLS_IF_MSG_THEN:'thì',CONTROLS_IF_MSG_ELSEIF:'nếu không, nếu (elif)',CONTROLS_IF_MSG_ELSE:'ngược lại (else)',LISTS_CREATE_WITH_INPUT_WITH:'danh sách [ ]'});
+
+const KEY=/^(False|None|True|and|as|assert|break|class|continue|def|del|elif|else|except|finally|for|from|global|if|import|in|is|lambda|nonlocal|not|or|pass|raise|return|try|while|with|yield)$/;
+const NAMES=['V','LIST','FN'];
+const toolbox={kind:'categoryToolbox',contents:[]};
+let colour=0;
+const cat=(name,c)=>{colour=c;toolbox.contents.push({kind:'category',name,colour:String(c),contents:[]})};
+const shadow=v=>typeof v==='number'?{type:'num',fields:{N:v}}:v[0]==='$'?{type:'var',fields:{V:v.slice(1)}}:{type:'str',fields:{S:v}};
+const put=(type,defs={})=>toolbox.contents.at(-1).contents.push({kind:'block',type,inputs:Object.fromEntries(Object.entries(defs).map(([k,v])=>[k,{shadow:shadow(v)}]))});
+
+// kind: 's' là câu lệnh, số là độ ưu tiên của biểu thức. Nhãn: {ô cắm} [ô gõ] <menu> $thân
+function def(type,kind,label,code,defs,opts={}){
+  const args=[],fields={};
+  const message=label.replace(/\{(\w+)\}|\[(\w+)(?:=([^\]]*))?\]|<(\w+)>|\$(\w+)/g,(m,v,f,d,menu,body)=>{
+    if(v)args.push({type:'input_value',name:v});
+    else if(f){args.push({type:'field_input',name:f,text:d||''});fields[f]=1}
+    else if(menu)args.push({type:'field_dropdown',name:menu,options:opts[menu].map(o=>[o,o])});
+    else args.push({type:'input_statement',name:body});
+    return '%'+args.length;
+  });
+  const c=colour;
+  Blockly.Blocks[type]={init(){
+    this.jsonInit({message0:message,args0:args,colour:c,inputsInline:true,...(kind==='s'?{previousStatement:null,nextStatement:null}:{output:opts.out||null})});
+    for(const f in fields)if(NAMES.includes(f))this.getField(f).setValidator(s=>/^[A-Za-z_]\w*$/.test(s)&&!KEY.test(s)?s:null);
+  }};
+  G.forBlock[type]=b=>{
+    if(typeof code==='function')return code(b);
+    const out=code.replace(/\{(\w+)(?::([\d.]+))?\}|\[(\w+)\]|<(\w+)>|\$(\w+)/g,(m,v,o,f,menu,body)=>{
+      if(v)return G.valueToCode(b,v,o?+o:99)||(/input|slice|intlist/.test(b.type)?'':'None');
+      if(f||menu)return b.getFieldValue(f||menu);
+      return G.statementToCode(b,body)||G.INDENT+'pass\n';
+    });
+    return kind==='s'?out.replace(/\n?$/,'\n'):[out,kind];
+  };
+  put(type,defs);
+}
+
+cat('Nhập / Xuất','#4C97FF');
+def('print','s','in ra (print) {A}','print({A})',{A:'Xin chào'});
+def('print2','s','in ra (print) {A} , {B}','print({A}, {B})',{A:'Kết quả:',B:'$x'});
+def('input',2,'nhập vào (input) {P}','input({P})',{P:'Nhập: '});
+def('intinput',2,'nhập số nguyên int(input) {P}','int(input({P}))',{P:'Nhập số nguyên: '});
+def('floatinput',2,'nhập số thực float(input) {P}','float(input({P}))',{P:'Nhập số thực: '});
+
+cat('Biến & Kiểu','#FF8C1A');
+def('assign','s','biến [V=x] = {A}','[V] = {A}',{A:0});
+def('augment','s','biến [V=x] <OP> {A}','[V] <OP> {A}',{A:1},{OP:['+=','-=','*=','/=']});
+def('var',0,'[V=x]','[V]');
+def('num',0,'[N=0]',b=>{const s=b.getFieldValue('N').trim().replace(',','.'),n=Number(s);return[s&&isFinite(n)?s:'0',n<0?4:0]});
+const numInit=Blockly.Blocks.num.init;
+Blockly.Blocks.num.init=function(){numInit.call(this);this.getField('N').setValidator(v=>isFinite(Number(v.replace(',','.')))?v:null)};
+def('str',0,'" [S=abc] "',b=>[JSON.stringify(b.getFieldValue('S')),0]);
+def('bool',0,'<B>','<B>',{},{B:['True','False'],out:'Boolean'});
+def('cast',2,'ép kiểu <F> ( {A} )','<F>({A})',{A:'5'},{F:['int','float','str']});
+
+cat('Toán học','#3DAA4F');
+for(const[type,ops,order]of[['add',['+','-'],6],['mul',['*','/','//','%'],5]])
+  def(type,order,'{A} <OP> {B}',`{A:${order+.5}} <OP> {B:${order}}`,{A:1,B:2},{OP:ops});
+def('pow',3,'{A} ** {B}','{A:3} ** {B:3.5}',{A:2,B:3});
+def('sqrt',2,'căn bậc hai sqrt( {A} )',b=>{G.definitions_.import_math='import math';return[`math.sqrt(${G.valueToCode(b,'A',99)||0})`,2]},{A:16});
+def('abs',2,'trị tuyệt đối abs( {A} )','abs({A})',{A:-5});
+def('round',2,'làm tròn round( {A} , {B} )','round({A}, {B})',{A:3.14159,B:2});
+def('minmax',2,'<F> ( {A} , {B} )','<F>({A}, {B})',{A:3,B:7},{F:['min','max']});
+
+cat('Logic & Điều kiện','#D99A00');
+put('controls_if');
+toolbox.contents.at(-1).contents.push({kind:'block',type:'controls_if',extraState:{elseIfCount:1,hasElse:true}});
+def('compare',11,'{A} <OP> {B}','{A:11} <OP> {B:11}',{A:'$x',B:0},{OP:['==','!=','<','<=','>','>='],out:'Boolean'});
+def('and',13,'{A} và (and) {B}','{A:13.5} and {B:13}',{},{out:'Boolean'});
+def('or',14,'{A} hoặc (or) {B}','{A:14.5} or {B:14}',{},{out:'Boolean'});
+def('not',12,'không (not) {A}','not {A:12}',{},{out:'Boolean'});
+
+cat('Vòng lặp','#E6732E');
+def('forrange','s','lặp (for) [V=i] trong range từ {A} đến trước {B} bước {C} $DO',b=>{
+  const v=(n,d)=>G.valueToCode(b,n,99)||d,a=v('A','0'),z=v('B','0'),s=v('C','1');
+  const r=s!=='1'?`${a}, ${z}, ${s}`:a!=='0'?`${a}, ${z}`:z;
+  return `for ${b.getFieldValue('V')} in range(${r}):\n${G.statementToCode(b,'DO')||G.INDENT+'pass\n'}`;
+},{A:0,B:5,C:1});
+def('foreach','s','lặp (for) [V=item] trong (in) {L} $DO','for [V] in {L}:\n$DO',{L:'$ds'});
+def('while','s','khi còn (while) {C} $DO','while {C}:\n$DO');
+def('break','s','thoát vòng lặp (break)','break');
+def('continue','s','qua lượt kế (continue)','continue');
+
+cat('Chuỗi & Danh sách','#E0537A');
+def('emptylist',0,'danh sách rỗng [ ]','[]');
+put('lists_create_with');
+def('append','s','[LIST=ds] .append( {A} )','[LIST].append({A})',{A:1});
+def('index',2,'{L} phần tử thứ [ {I} ]','{L:2}[{I}]',{L:'$ds',I:0});
+def('setindex','s','[LIST=ds] [ {I} ] = {A}','[LIST][{I}] = {A}',{I:0,A:1});
+def('len',2,'độ dài len( {L} )','len({L})',{L:'$ds'});
+def('slice',2,'cắt {L} [ {A} : {B} ]','{L:2}[{A}:{B}]',{L:'$s',A:0,B:3});
+def('split',2,'{S} tách chuỗi .split( )','{S:2}.split()',{S:'$s'});
+
+def('method',2,'{S} . <M> ( )','{S:2}.<M>()',{S:'$s'},{M:['upper','lower','strip','title','isdigit','isalpha']});
+def('find',2,'{S} . <M> ( {A} )','{S:2}.<M>({A})',{S:'$s',A:'a'},{M:['find','count','split','startswith','endswith']});
+def('replace',2,'{S} .replace( {A} , {B} )','{S:2}.replace({A}, {B})',{S:'$s',A:'a',B:'b'});
+def('join',2,'{A} .join( {L} )','{A:2}.join({L})',{A:' ',L:'$ds'});
+def('agg',2,'<F> ( {L} )','<F>({L})',{L:'$ds'},{F:['sum','min','max','sorted','list','reversed']});
+def('contains',11,'{A} có trong (in) {L}','{A:11} in {L:11}',{A:1,L:'$ds'},{out:'Boolean'});
+def('listdo','s','[LIST=ds] . <M> ( )','[LIST].<M>()',{},{M:['sort','reverse','pop','clear']});
+def('remove','s','[LIST=ds] .remove( {A} )','[LIST].remove({A})',{A:1});
+def('insert','s','[LIST=ds] .insert( {I} , {A} )','[LIST].insert({I}, {A})',{I:0,A:1});
+def('intlist',2,'nhập dãy số nguyên trên 1 dòng {P}','list(map(int, input({P}).split()))',{P:'Nhập dãy: '});
+
+cat('Hàm (def)','#9966FF');
+def('func','s','định nghĩa (def) [FN=tinh_tong] ( [P=a, b] ) $DO','def [FN]([P]):\n$DO');
+def('return','s','trả về (return) {A}','return {A}',{A:'$a'});
+def('callv',2,'gọi [FN=tinh_tong] ( [P=1, 2] )','[FN]([P])');
+def('calls','s','chạy hàm [FN=chao] ( [P] )','[FN]([P])');
+
+cat('Nâng cao','#607089');
+def('raw','s','Code Python tùy ý [C=print("Hi")]','[C]');
+def('rawv',99,'Biểu thức tùy ý [C=x % 2 == 0]','[C]');
+
+const style=c=>({colourPrimary:c});
+const theme=Blockly.Theme.defineTheme('pyblocks',{base:Blockly.Themes.Classic,
+  blockStyles:{logic_blocks:style('#D99A00'),list_blocks:style('#E0537A')},
+  componentStyles:{workspaceBackgroundColour:'#f8faff',toolboxBackgroundColour:'#ffffff',flyoutBackgroundColour:'#e9eef8',flyoutOpacity:.97,scrollbarColour:'#b8c2d6'},
+  fontStyle:{family:'Segoe UI, system-ui, sans-serif',weight:'600',size:11}});
+const ws=Blockly.inject('blocks',{toolbox,theme,renderer:'zelos',
+  media:'https://cdn.jsdelivr.net/npm/blockly@11.2.2/media/',
+  grid:{spacing:24,length:3,colour:'#d5dcea',snap:true},trashcan:true,zoom:{controls:true,wheel:true,startScale:.7},move:{scrollbars:true,drag:true,wheel:false}});
+
+const S=(v)=>({block:shadow(v)});
+const example={blocks:{languageVersion:0,blocks:[{type:'assign',x:20,y:20,fields:{V:'n'},inputs:{A:{block:{type:'intinput',inputs:{P:S('Nhập n: ')}}}},next:{block:
+  {type:'assign',fields:{V:'tong'},inputs:{A:S(0)},next:{block:
+  {type:'forrange',fields:{V:'i'},inputs:{A:S(1),B:{block:{type:'add',fields:{OP:'+'},inputs:{A:S('$n'),B:S(1)}}},C:S(1),DO:{block:{type:'augment',fields:{V:'tong',OP:'+='},inputs:{A:S('$i')}}}},next:{block:
+  {type:'print2',inputs:{A:S('Tổng ='),B:S('$tong')}}}}}}}}]}};
+
+function parsePy(src){Sk.configure({__future__:Sk.python3});const p=Sk.parse('a.py',src);return Sk.astFromParse(p.cst,'a.py',p.flags)}
+const kindOf=n=>n&&(n._astname||n.prototype?._astname||n.constructor?._astname);
+function shape(n){
+  if(Array.isArray(n))return n.map(shape);
+  if(n===null||typeof n!=='object'&&typeof n!=='function')return n;
+  if(n instanceof Sk.builtin.object)return Sk.builtin.repr(n).v;
+  const o={k:kindOf(n)};
+  if(typeof n==='object')for(const key of Object.keys(n))if(!/lineno|col_offset/.test(key))o[key]=shape(n[key]);
+  return o;
+}
+function pyToBlocks(src){
+  const lines=src.split('\n');
+  const need=c=>{if(!c)throw new Error('unsupported')};
+  const blk=(type,fields={},values={},extra)=>({type,fields,inputs:Object.fromEntries(Object.entries(values).filter(([,v])=>v).map(([k,v])=>[k,{block:v}])),...(extra?{extraState:extra}:{})});
+  const name=n=>{need(kindOf(n)==='Name');return n.id.v};
+  const onlySqrt=/math\.sqrt/.test(src)&&!/math\.(?!sqrt)/.test(src);
+  function ex(e){
+    const k=kindOf(e);
+    if(k==='Num')return blk('num',{N:Sk.builtin.repr(e.n).v});
+    if(k==='Str')return blk('str',{S:e.s.v});
+    if(k==='NameConstant'||k==='Name'&&/^(True|False)$/.test(e.id.v)){const v=k==='Name'?e.id.v:Sk.builtin.repr(e.value).v;need(v!=='None');return blk('bool',{B:v})}
+    if(k==='Name')return blk('var',{V:e.id.v});
+    if(k==='List')return e.elts.length?blk('lists_create_with',{},Object.fromEntries(e.elts.map((x,i)=>['ADD'+i,ex(x)])),{itemCount:e.elts.length}):blk('emptylist');
+    if(k==='BinOp'){
+      const op={Add:'+',Sub:'-',Mult:'*',Div:'/',FloorDiv:'//',Mod:'%',Pow:'**'}[kindOf(e.op)];need(op);
+      const v={A:ex(e.left),B:ex(e.right)};
+      return op==='**'?blk('pow',{},v):blk('+-'.includes(op)?'add':'mul',{OP:op},v);
+    }
+    if(k==='UnaryOp'){
+      if(kindOf(e.op)==='Not')return blk('not',{},{A:ex(e.operand)});
+      need(kindOf(e.op)==='USub'&&kindOf(e.operand)==='Num');return blk('num',{N:'-'+Sk.builtin.repr(e.operand.n).v});
+    }
+    if(k==='BoolOp'){const t=kindOf(e.op)==='And'?'and':'or';return e.values.map(ex).reduce((A,B)=>blk(t,{},{A,B}))}
+    if(k==='Compare'){
+      need(e.ops.length===1);const o=kindOf(e.ops[0]),v={A:ex(e.left),[o==='In'?'L':'B']:ex(e.comparators[0])};
+      if(o==='In')return blk('contains',{},v);
+      const OP={Eq:'==',NotEq:'!=',Lt:'<',LtE:'<=',Gt:'>',GtE:'>='}[o];need(OP);return blk('compare',{OP},v);
+    }
+    if(k==='Subscript'){
+      const s=e.slice;
+      if(kindOf(s)==='Index')return blk('index',{},{L:ex(e.value),I:ex(s.value)});
+      need(kindOf(s)==='Slice'&&!s.step);return blk('slice',{},{L:ex(e.value),A:s.lower&&ex(s.lower),B:s.upper&&ex(s.upper)});
+    }
+    need(k==='Call'&&!(e.keywords&&e.keywords.length));
+    const a=e.args||[],f=e.func,n=a.length;
+    if(kindOf(f)==='Name'){
+      const F=f.id.v;
+      if(F==='input'&&n<2)return blk('input',{},{P:n&&ex(a[0])});
+      if((F==='int'||F==='float')&&n===1&&kindOf(a[0])==='Call'&&a[0].func.id?.v==='input'&&(a[0].args||[]).length<2){const q=a[0].args||[];return blk(F+'input',{},{P:q.length&&ex(q[0])})}
+      if(F==='list'&&n===1&&kindOf(a[0])==='Call'&&a[0].func.id?.v==='map'){
+        const [t,c]=a[0].args;
+        if(name(t)==='int'&&kindOf(c)==='Call'&&c.func.attr?.v==='split'&&!(c.args||[]).length&&c.func.value.func?.id?.v==='input'){const q=c.func.value.args||[];return blk('intlist',{},{P:q.length&&ex(q[0])})}
+      }
+      if(/^(int|float|str)$/.test(F)&&n===1)return blk('cast',{F},{A:ex(a[0])});
+      if(F==='len'&&n===1)return blk('len',{},{L:ex(a[0])});
+      if(F==='abs'&&n===1)return blk('abs',{},{A:ex(a[0])});
+      if(F==='round'&&n===2)return blk('round',{},{A:ex(a[0]),B:ex(a[1])});
+      if(/^(min|max)$/.test(F)&&n===2)return blk('minmax',{F},{A:ex(a[0]),B:ex(a[1])});
+      if(/^(sum|min|max|sorted|list|reversed)$/.test(F)&&n===1)return blk('agg',{F},{L:ex(a[0])});
+      need(a.every(x=>['Num','Name','Str'].includes(kindOf(x))));
+      return blk('callv',{FN:F,P:a.map(argText).join(', ')});
+    }
+    need(kindOf(f)==='Attribute');
+    const M=f.attr.v,S=f.value;
+    if(M==='sqrt'&&S.id?.v==='math'&&n===1)return blk('sqrt',{},{A:ex(a[0])});
+    if(n===0&&M==='split')return blk('split',{},{S:ex(S)});
+    if(n===0&&/^(upper|lower|strip|title|isdigit|isalpha)$/.test(M))return blk('method',{M},{S:ex(S)});
+    if(n===1&&M==='join')return blk('join',{},{A:ex(S),L:ex(a[0])});
+    if(n===1&&/^(find|count|split|startswith|endswith)$/.test(M))return blk('find',{M},{S:ex(S),A:ex(a[0])});
+    need(n===2&&M==='replace');return blk('replace',{},{S:ex(S),A:ex(a[0]),B:ex(a[1])});
+  }
+  const argText=x=>kindOf(x)==='Name'?x.id.v:kindOf(x)==='Num'?Sk.builtin.repr(x.n).v:JSON.stringify(x.s.v);
+  function simple(s){
+    const k=kindOf(s);
+    if(k==='Expr'){
+      const c=s.value;need(kindOf(c)==='Call');
+      const a=c.args||[],f=c.func;need(!(c.keywords&&c.keywords.length));
+      if(f.id?.v==='print'){need(a.length===1||a.length===2);return a.length===1?blk('print',{},{A:ex(a[0])}):blk('print2',{},{A:ex(a[0]),B:ex(a[1])})}
+      if(kindOf(f)==='Name')return blk('calls',{FN:f.id.v,P:a.map(x=>{need(['Num','Name','Str'].includes(kindOf(x)));return argText(x)}).join(', ')});
+      const LIST=name(f.value),M=f.attr.v;
+      if(M==='append'&&a.length===1)return blk('append',{LIST},{A:ex(a[0])});
+      if(M==='remove'&&a.length===1)return blk('remove',{LIST},{A:ex(a[0])});
+      if(M==='insert'&&a.length===2)return blk('insert',{LIST},{I:ex(a[0]),A:ex(a[1])});
+      need(!a.length&&/^(sort|reverse|pop|clear)$/.test(M));return blk('listdo',{LIST,M});
+    }
+    if(k==='Assign'){
+      need(s.targets.length===1);const t=s.targets[0];
+      if(kindOf(t)==='Name')return blk('assign',{V:t.id.v},{A:ex(s.value)});
+      need(kindOf(t)==='Subscript'&&kindOf(t.slice)==='Index');return blk('setindex',{LIST:name(t.value)},{I:ex(t.slice.value),A:ex(s.value)});
+    }
+    if(k==='AugAssign'){const op={Add:'+=',Sub:'-=',Mult:'*=',Div:'/='}[kindOf(s.op)];need(op);return blk('augment',{V:name(s.target),OP:op},{A:ex(s.value)})}
+    if(k==='Return'){need(s.value);return blk('return',{},{A:ex(s.value)})}
+    if(k==='Break')return blk('break');
+    if(k==='Continue')return blk('continue');
+    throw new Error('unsupported');
+  }
+  function stmt(s){
+    const k=kindOf(s);
+    if(k==='If'){
+      const inputs={};let i=0,node=s,rest;
+      for(;;){inputs['IF'+i]=ex(node.test);inputs['DO'+i]=chain(node.body);rest=node.orelse||[];if(rest.length===1&&kindOf(rest[0])==='If'){node=rest[0];i++}else break}
+      if(rest.length)inputs.ELSE=chain(rest);
+      return blk('controls_if',{},inputs,{elseIfCount:i,hasElse:!!rest.length});
+    }
+    if(k==='While'){need(!s.orelse?.length);return blk('while',{},{C:ex(s.test),DO:chain(s.body)})}
+    if(k==='For'){
+      need(!s.orelse?.length);const V=name(s.target),it=s.iter,DO=chain(s.body);
+      if(kindOf(it)==='Call'&&it.func.id?.v==='range'){
+        const a=it.args.map(ex),[A,B,C]=a.length===1?[blk('num',{N:'0'}),a[0]]:a;
+        return blk('forrange',{V},{A,B,C:C||blk('num',{N:'1'}),DO});
+      }
+      return blk('foreach',{V},{L:ex(it),DO});
+    }
+    if(k==='FunctionDef'){
+      const g=s.args;need(!s.decorator_list?.length&&!g.vararg&&!g.kwarg&&!g.defaults?.length);
+      return blk('func',{FN:s.name.v,P:g.args.map(x=>x.arg.v).join(', ')},{DO:chain(s.body)});
+    }
+    try{return simple(s)}
+    catch(e){const line=lines[s.lineno-1].trim();parsePy(line);return blk('raw',{C:line})}
+  }
+  function chain(body){
+    const list=body.filter(s=>!(onlySqrt&&kindOf(s)==='Import'&&s.names[0].name.v==='math')&&kindOf(s)!=='Pass').map(stmt);
+    list.reduceRight((next,b)=>{if(next)b.next={block:next};return b},null);
+    return list[0];
+  }
+  const top=chain(parsePy(src).body);
+  return{blocks:{languageVersion:0,blocks:top?[{...top,x:20,y:20}]:[]}};
+}
+let locked=true;
+function number(){$('nums').textContent=$('code').value.replace(/\n$/,'').split('\n').map((_,i)=>i+1).join('\n')}
+$('code').oninput=number;
+$('code').onscroll=()=>$('nums').scrollTop=$('code').scrollTop;
+function sync(){if(locked)$('code').value=G.workspaceToCode(ws);number()}
+ws.addChangeListener(e=>{if(!e.isUiEvent)sync()});
+Blockly.serialization.workspaces.load(example,ws);
+sync();
+new ResizeObserver(()=>Blockly.svgResize(ws)).observe($('blocks'));
+
+function write(text,cls){
+  const out=$('out');
+  if(out.textContent.length>20000)throw new Error('Output quá dài, có thể vòng lặp không dừng.');
+  const span=document.createElement('span');span.textContent=text;if(cls)span.className=cls;
+  out.append(span);out.scrollTop=out.scrollHeight;
+}
+$('run').onclick=async()=>{
+  const src=$('code').value;
+  let stopped=false,cancel=null;
+  $('out').textContent='';$('console').hidden=false;$('again').disabled=true;
+  $('errors').textContent='Chưa có lỗi.';$('errors').className='';$('run').disabled=true;$('stop').disabled=false;
+  $('stop').onclick=()=>{stopped=true;cancel?.()};
+  const check=()=>{if(stopped)throw new Error('Đã dừng chương trình.')};
+  Sk.configure({
+    __future__:Sk.python3,output:t=>write(t),inputfunTakesPrompt:true,yieldLimit:100,
+    read:f=>{if(!Sk.builtinFiles?.files[f])throw new Error('Không có thư viện '+f);return Sk.builtinFiles.files[f]},
+    inputfun:p=>{
+      check();write(p);
+      return new Promise((ok,fail)=>{
+        const box=document.createElement('input');
+        box.setAttribute('aria-label','Nhập dữ liệu rồi Enter');box.autocomplete='off';
+        $('out').append(box);box.focus();$('out').scrollTop=$('out').scrollHeight;
+        cancel=()=>{box.remove();fail(new Error('Đã dừng chương trình.'))};
+        box.onkeydown=e=>{if(e.key!=='Enter'||e.isComposing)return;cancel=null;box.remove();write(box.value+'\n');Sk.execStart=new Date();ok(box.value)};
+      });
+    }
+  });
+  const limit=Number($('limit').value);
+  Sk.execLimit=limit*1000;
+  try{
+    await Sk.misceval.asyncToPromise(()=>Sk.importMainWithBody('<stdin>',false,src,true),{'*':check});
+    write('\n[Chạy xong]');
+  }catch(e){
+    if(stopped){$('out').append('\n[Đã dừng]');$('run').disabled=false;$('stop').disabled=true;$('again').disabled=false;return}
+    const line=e.traceback?.[0]?.lineno;
+    let msg=e.toString().replace(/^Error: /,'');
+    if(/TimeLimit/.test(msg))msg=`Chạy quá ${limit} giây. Kiểm tra vòng lặp hoặc tăng giới hạn.`;
+    $('out').insertAdjacentHTML('beforeend','<span class="err"></span>');
+    const box=$('out').lastChild;
+    box.textContent='\nLỗi: '+msg+(line?`\nDòng ${line}: ${(src.split('\n')[line-1]||'').trim()}`:'');
+    $('errors').textContent=box.textContent.trim();$('errors').className='err';
+    if(line){
+      const rows=src.split('\n'),start=rows.slice(0,line-1).join('\n').length+(line>1?1:0);
+      $('code').focus();$('code').setSelectionRange(start,start+(rows[line-1]||'').length);
+    }
+  }
+  $('run').disabled=false;$('stop').disabled=true;$('again').disabled=false;
+};
+function closeConsole(){if(!$('stop').disabled)$('stop').onclick();$('console').hidden=true}
+$('close').onclick=closeConsole;
+$('again').onclick=()=>$('run').onclick();
+$('console').onclick=e=>{if(e.target===$('out'))$('out').querySelector('input')?.focus()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('console').hidden)closeConsole()});
+$('lock').onclick=()=>{
+  if(!locked&&!confirm('Khóa lại sẽ thay code bạn đã sửa bằng code từ các khối. Tiếp tục?'))return;
+  locked=!locked;$('code').readOnly=locked;
+  $('lock').textContent=locked?'🔒 Đang khóa':'🔓 Đang sửa tay';sync();
+};
+$('clear').onclick=()=>{if(confirm('Xóa toàn bộ khối?'))ws.clear()};
+$('copy').onclick=async()=>{
+  try{await navigator.clipboard.writeText($('code').value)}catch(e){$('code').select();document.execCommand('copy')}
+  $('copy').textContent='Đã copy';setTimeout(()=>$('copy').textContent='Copy .py',1200);
+};
+function download(name,text){
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));
+  a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+$('down').onclick=()=>download('bai_lam.py',$('code').value);
+$('save').onclick=()=>download('bai_lam.json',JSON.stringify({version:2,title:$('title').textContent,desc:$('desc').textContent,locked,code:$('code').value,workspace:Blockly.serialization.workspaces.save(ws)},null,1));
+$('open').onclick=()=>$('file').click();
+$('file').onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  if(/\.py$/i.test(f.name)){
+    if(!locked&&!confirm('Thay code đang sửa bằng nội dung file này?')){e.target.value='';return}
+    $('code').value=(await f.text()).replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n');
+    openPy($('code').value);
+    $('title').textContent=f.name.replace(/\.py$/i,'');$('desc').textContent='';e.target.value='';return;
+  }
+  const old=Blockly.serialization.workspaces.save(ws);
+  try{
+    const d=JSON.parse(await f.text()),blocks=d.workspace||d;
+    if(!blocks||typeof blocks!=='object'||!(d.workspace||d.blocks))throw new Error('format');
+    Blockly.serialization.workspaces.load(blocks,ws);
+    $('title').textContent=d.title||'';$('desc').textContent=d.desc||'';
+    locked=d.locked!==false;$('code').readOnly=locked;$('lock').textContent=locked?'🔒 Đang khóa':'🔓 Đang sửa tay';
+    if(!locked)$('code').value=d.code||'';sync();
+  }
+  catch(err){Blockly.serialization.workspaces.load(old,ws);alert('File bài làm không hợp lệ.')}
+  e.target.value='';
+};
+function openPy(src){
+    const old=Blockly.serialization.workspaces.save(ws);
+    let ok=false;
+    try{
+      Blockly.serialization.workspaces.load(pyToBlocks(src),ws);
+      ok=JSON.stringify(shape(parsePy(G.workspaceToCode(ws)).body.filter(x=>kindOf(x)!=='Import')))===JSON.stringify(shape(parsePy(src).body.filter(x=>kindOf(x)!=='Import')));
+    }catch(err){}
+    if(!ok)Blockly.serialization.workspaces.load(old,ws);
+    locked=ok;$('code').readOnly=ok;$('lock').textContent=ok?'🔒 Đang khóa':'🔓 Đang sửa tay';
+    $('code').value=ok?G.workspaceToCode(ws):src;number();
+    $('errors').className=ok?'':'err';
+    $('errors').textContent=ok?'Đã chuyển file thành khối. Ghi chú (#) và cách trình bày gốc không được giữ.':'Chưa chuyển được file này thành khối (có lỗi cú pháp hoặc lệnh chưa hỗ trợ). Code vẫn mở để sửa và chạy.';
+}
+
+let bai=null;
+const ND=window.NOIDUNG||[];
+function solved(){try{return JSON.parse(localStorage.getItem('pyblocks-done'))||[]}catch(e){return[]}}
+function setBai(b){bai=b;$('submit').hidden=!b}
+function el(tag,text,parent){const n=document.createElement(tag);n.textContent=text;parent.append(n);return n}
+const chon={learn:0,practice:0};
+function view(v){
+  document.querySelectorAll('#rail button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+  ws.hideChaff();$('page').hidden=v==='blocks';
+  if(v!=='blocks')showPage(v);
+}
+document.querySelectorAll('#rail button').forEach(b=>b.onclick=()=>view(b.dataset.v));
+function showPage(kind){
+  const toc=$('toc'),box=$('body');const y=toc.scrollTop;toc.textContent=box.textContent='';
+  if(!ND.length){el('p','Không tìm thấy noidung.js. Đặt file này cùng thư mục với index.html.',box);return}
+  const list=[];
+  for(const cd of ND){
+    el('h4',cd.ten,toc);
+    for(const m of kind==='learn'?cd.lyThuyet:cd.baiTap){
+      const k=list.push(m)-1;
+      const b=el('button',m.tieuDe||(solved().includes(m.id)?'✅ ':'')+m.ten,toc);
+      if(k===chon[kind])b.className='on';
+      b.onclick=()=>{chon[kind]=k;showPage(kind)};
+    }
+  }
+  toc.scrollTop=y;
+  const k=chon[kind],m=list[k];
+  el('h2',m.tieuDe||m.ten,box);el('p',m.text||m.de,box);
+  if(kind==='learn'){
+    if(m.cuPhap){el('h3','Cú pháp',box);el('pre',m.cuPhap,box)}
+    el('h3','Ví dụ',box);el('pre',m.code,box);
+    if(m.kq){el('h3','Kết quả',box);el('pre',m.kq,box).className='kq'}
+    el('button','Thử ngay trong Blockly ▶',box).onclick=()=>{
+      if(!confirm('Thay các khối hiện tại bằng ví dụ này?'))return;
+      setBai(null);view('blocks');openPy(m.code);$('title').textContent=m.tieuDe;$('desc').textContent=m.text};
+    if(m.luuY)el('p','💡 Lưu ý: '+m.luuY,box).className='note';
+  }else{
+    for(const [t,v] of [['Ví dụ dữ liệu nhập',m.tests[0][0]],['Kết quả cần in',m.tests[0][1]]]){el('h3',t,box);el('pre',v,box)}
+    el('button','Làm bài ▶',box).onclick=()=>{
+      if(!confirm('Xóa các khối hiện tại để làm bài mới?'))return;
+      ws.clear();locked=true;$('code').readOnly=true;$('lock').textContent='🔒 Đang khóa';sync();
+      setBai(m);view('blocks');$('title').textContent=m.ten;$('desc').textContent=m.de};
+  }
+  const nav=el('div','',box);nav.className='pn';
+  for(const[t,d]of[['← Bài trước',-1],['Bài tiếp →',1]]){const b=el('button',t,nav);b.disabled=!list[k+d];b.onclick=()=>{chon[kind]+=d;showPage(kind);$('page').scrollTop=0;box.scrollTop=0}}
+}
+const tidy=t=>t.trim().split('\n').map(x=>x.trim()).join('\n');
+async function runTest(src,input){
+  const lines=input.split('\n');let out='',i=0;
+  Sk.configure({__future__:Sk.python3,inputfunTakesPrompt:true,yieldLimit:100,
+    output:t=>{out+=t;if(out.length>20000)throw new Error('Output quá dài')},
+    read:f=>{if(!Sk.builtinFiles?.files[f])throw new Error('Không có thư viện '+f);return Sk.builtinFiles.files[f]},
+    inputfun:()=>{if(i>=lines.length)throw new Error('Chương trình nhập nhiều hơn đề bài cho');return lines[i++]}});
+  Sk.execLimit=3000;
+  try{await Sk.misceval.asyncToPromise(()=>Sk.importMainWithBody('<stdin>',false,src,true));return{out}}
+  catch(e){return{out,err:e.toString()}}
+}
+$('submit').onclick=async()=>{
+  const b=bai,src=$('code').value;
+  $('console').hidden=false;$('out').textContent='Đang chấm: '+b.ten+'\n\n';
+  for(const id of['run','submit','again'])$(id).disabled=true;
+  let pass=0;
+  for(const[k,[input,want]]of b.tests.entries()){
+    const r=await runTest(src,input),ok=!r.err&&tidy(r.out)===tidy(want);
+    if(ok)pass++;
+    $('out').append(`${ok?'✅':'❌'} Test ${k+1}\n`+(ok?'':`Nhập: ${input.replace(/\n/g,' ⏎ ')}\nCần in:\n${want}\nEm in:\n${r.err||r.out||'(không in gì)'}\n`));
+  }
+  $('out').append(`\nĐúng ${pass}/${b.tests.length} test`);
+  if(pass===b.tests.length)try{localStorage.setItem('pyblocks-done',JSON.stringify([...new Set([...solved(),b.id])]))}catch(e){}
+  for(const id of['run','submit','again'])$(id).disabled=false;
+};
+</script>
+<script src="cauhinh.js"></script>
+<script src="kiemtra.js"></script>
+</body>
+</html>
