@@ -140,14 +140,13 @@ document.addEventListener('visibilitychange', () => {
   if (!de || sending) return;
   if (document.hidden) { leftAt = Date.now(); st.roi.lan++; keep(); return; }
   if (!leftAt) return;
-  const giay = Math.round((Date.now() - leftAt) / 1000); leftAt = 0; st.roi.giay += giay; keep();
+  const giay = Math.round((Date.now() - leftAt) / 1000); leftAt = 0; st.roi.giay += giay;
+  st.roi.khai.push(`${new Date().toLocaleTimeString('vi-VN')} rời ${giay}s`); keep();
   warn.textContent = ''; warn.hidden = false;
   const box = el('div', '', warn);
   el('h2', '⚠️ Em vừa rời trang làm bài', box);
   el('p', `Lần thứ ${st.roi.lan}, ${giay} giây. Việc này được ghi lại cho giáo viên.`, box);
-  for (const t of ['Em lỡ tay', 'Em cố ý mở']) el('button', t, box).onclick = () => {
-    st.roi.khai.push(`Lần ${st.roi.lan} (${giay}s): ${t}`); keep(); warn.hidden = true;
-  };
+  el('button', 'Quay lại làm bài', box).onclick = () => { warn.hidden = true; };
 });
 addEventListener('beforeunload', e => { if (de) e.preventDefault(); });
 async function submit() {
