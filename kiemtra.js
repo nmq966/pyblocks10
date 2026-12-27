@@ -77,7 +77,7 @@ function show() {
     el('button', w ? 'Sửa bài ▶' : 'Làm bằng Blockly ▶', box).onclick = () => openTask(b);
   });
   paint();
-  const s = el('button', '✔ Nộp bài kiểm tra', page); s.id = 'send';
+  const s = el('button', '✔ Nộp bài kiểm tra', map); s.id = 'send';
   s.onclick = () => {
     const thieu = items.filter(([, ok]) => !ok()).map(([b]) => b.textContent);
     const co = items.filter(([, , id]) => st.flags[id]).map(([b]) => b.textContent);
