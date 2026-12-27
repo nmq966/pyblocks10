@@ -157,13 +157,13 @@ async function submit() {
   try {
     if (!$('stop').disabled) $('stop').onclick();
     $('console').hidden = true;
-    const ketQua = {};
+    const ketQua = {}, code = {};
     for (const b of de.bai) {
       const w = st.works[b.id]; if (!w) continue;
-      ketQua[b.id] = [];
+      ketQua[b.id] = []; code[b.id] = w.code;
       for (const input of b.inputs) { const r = await runTest(w.code, input); ketQua[b.id].push(r.err ? null : r.out); }
     }
-    const k = await api({ viec: 'nop', ma: st.ma, de: st.de, traLoi: st.tl, ketQua, roi: st.roi });
+    const k = await api({ viec: 'nop', ma: st.ma, de: st.de, traLoi: st.tl, ketQua, code, roi: st.roi });
     if (k.loi) throw new Error(k.loi);
     clearInterval(timer); clockEl.textContent = ''; lockUI(false);
     try { localStorage.removeItem(key()) } catch (e) {}

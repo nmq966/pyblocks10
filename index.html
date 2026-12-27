@@ -106,6 +106,7 @@ aside .panel:last-of-type{flex:none;height:120px}
 #warn{position:fixed;inset:0;z-index:200;background:#7f1d1dcc;display:grid;place-items:center}
 #warn div{background:#fff;padding:20px 28px;border-radius:10px;text-align:center}#warn button{font:inherit;margin:0 8px;padding:8px 16px}
 #clock{margin-left:auto;font-size:24px;color:#b91c1c}
+#errors .hint{display:block;margin-top:8px;color:#854d0e;background:#fef9c3;padding:6px 8px;border-radius:6px}
 </style>
 </head>
 <body>
@@ -584,6 +585,7 @@ $('submit').onclick=async()=>{
   for(const id of['run','submit','again'])$(id).disabled=false;
 };
 </script>
+<script src="goiy.js"></script>
 <script src="cauhinh.js"></script>
 <script src="kiemtra.js"></script>
 </body>
