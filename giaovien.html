@@ -1,37 +1,66 @@
 <!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PyBlocks - Giáo viên</title>
-<style>body{font:16px system-ui,sans-serif;max-width:900px;margin:auto;padding:16px}input,textarea,select,button{font:inherit;padding:6px 10px;margin:3px}textarea{width:100%;box-sizing:border-box;font-family:Consolas,monospace}table{border-collapse:collapse;width:100%}td,th{border:1px solid #ccc;padding:5px}.xau{background:#fee2e2}fieldset{margin:12px 0}</style></head><body>
-<h1>PyBlocks 10 · Giáo viên</h1>
-<input id="mk" type="password" placeholder="Mật khẩu giáo viên"><button id="vao">Vào</button> <b id="tb"></b>
-<div id="nd" hidden>
-<fieldset><legend>Theo dõi thi (tự cập nhật 15 giây)</legend><select id="de"></select><button id="bat">Mở / đóng đề này</button><p id="tong"></p><table id="bang"></table></fieldset>
-<fieldset><legend>Tạo / sửa thông tin đề</legend><input id="ma" placeholder="Mã đề mới"><input id="ten" placeholder="Tên đề"><input id="phut" type="number" value="15" style="width:80px"> phút <input id="lop" placeholder="Lớp: 10A1, 10A2"><button id="taode">Lưu đề (đang đóng)</button></fieldset>
-<fieldset><legend>Thêm câu vào đề đang chọn ở trên</legend>
-<select id="loai"><option value="tn">Trắc nghiệm</option><option value="ds">Đúng / Sai</option><option value="th">Thực hành</option></select><input id="cd" placeholder="Chủ đề hoặc tên bài">
-<textarea id="hoi" rows="4" placeholder="Câu hỏi / đề bài (code viết xuống dòng bình thường)"></textarea>
-<div id="abcd"><input id="A" placeholder="A / ý a"><input id="B" placeholder="B / ý b"><input id="C" placeholder="C / ý c"><input id="D" placeholder="D / ý d"><input id="da" placeholder="Đáp án: B hoặc ĐSĐS"></div>
-<textarea id="test" rows="6" hidden placeholder="Mỗi test: dữ liệu nhập, dòng =>, kết quả đúng. Ngăn các test bằng dòng ---&#10;3&#10;4&#10;=>&#10;7&#10;---&#10;1&#10;1&#10;=>&#10;2"></textarea>
-<button id="them">Thêm câu</button></fieldset></div>
+<style>
+body{font:16px "Segoe UI",system-ui,sans-serif;margin:0;background:#eef1f6;color:#17213a}
+header{background:#fff;border-bottom:3px solid #3776ab;padding:10px 20px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}header h1{font-size:22px;margin:0 auto 0 0;color:#24527a}
+main{max-width:1000px;margin:auto;padding:16px}
+input,textarea,select,button{font:inherit;padding:7px 11px;border:1px solid #b9c3d3;border-radius:6px;background:#fff}button{cursor:pointer}
+textarea{width:100%;box-sizing:border-box;font-family:Consolas,monospace;margin:6px 0}
+.tabs{display:flex;gap:6px;margin-bottom:14px}.tabs button{flex:1;font-size:18px;font-weight:700;padding:12px}.tabs button.on{background:#3776ab;color:#fff}
+.the{background:#fff;border-radius:10px;padding:14px 16px;margin-bottom:14px}.the h2{font-size:18px;margin:0 0 10px}
+.hang{display:flex;flex-wrap:wrap;gap:8px}
+#tong{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:14px}
+#tong div{background:#fff;border-radius:10px;padding:12px;text-align:center;border-top:5px solid #3776ab}#tong b{display:block;font-size:30px}
+table{border-collapse:collapse;width:100%;background:#fff}td,th{border-bottom:1px solid #dde3ee;padding:9px;text-align:left}
+tr.chua{background:#fee2e2}tr.dang{background:#dcfce7}tr.xong{background:#dbeafe}tr.qua{background:#fef3c7}
+[hidden]{display:none!important}
+</style></head><body>
+<header><h1>PyBlocks 10 · Giáo viên</h1><b id="tb"></b><input id="mk" type="password" placeholder="Mật khẩu giáo viên"><button id="vao">Vào</button></header>
+<main id="nd" hidden>
+<div class="tabs"><button data-t="theodoi" class="on">📊 Theo dõi thi</button><button data-t="taode">✏️ Tạo đề</button></div>
+<section id="theodoi">
+<div class="the hang"><select class="de"></select><button class="bat">Mở / đóng đề</button><span>Tự cập nhật mỗi 15 giây</span></div>
+<div id="tong"></div><table id="bang"></table>
+</section>
+<section id="taode" hidden>
+<div class="the"><h2>1. Tạo đề mới</h2><div class="hang"><input id="ma" placeholder="Mã đề mới"><input id="ten" placeholder="Tên đề"><input id="phut" type="number" value="15" style="width:80px" aria-label="Số phút"> phút <input id="lop" placeholder="Lớp: 10A1, 10A2"><button id="luu">Lưu đề (đang đóng)</button></div></div>
+<div class="the"><h2>2. Thêm câu vào đề</h2><div class="hang"><select class="de"></select><select id="loai"><option value="tn">Trắc nghiệm</option><option value="ds">Đúng / Sai</option><option value="th">Thực hành</option></select><input id="cd" placeholder="Chủ đề hoặc tên bài"></div>
+<textarea id="hoi" rows="5" placeholder="Câu hỏi / đề bài (code viết xuống dòng bình thường)"></textarea>
+<div id="abcd" class="hang"><input id="A" placeholder="A / ý a"><input id="B" placeholder="B / ý b"><input id="C" placeholder="C / ý c"><input id="D" placeholder="D / ý d"><input id="da" placeholder="Đáp án: B hoặc ĐSĐS"></div>
+<textarea id="test" rows="7" hidden placeholder="Mỗi test: dữ liệu nhập, dòng =>, kết quả đúng. Ngăn các test bằng dòng ---&#10;3&#10;4&#10;=>&#10;7&#10;---&#10;1&#10;1&#10;=>&#10;2"></textarea>
+<div class="hang"><button id="them">Thêm câu</button><button class="bat">Mở / đóng đề</button></div></div>
+</section>
+</main>
 <script src="cauhinh.js"></script>
 <script>
 const $=id=>document.getElementById(id);let dl=null,timer;
 async function api(o){const r=await(await fetch(API_URL,{method:'POST',body:JSON.stringify({...o,mk:$('mk').value})})).json();if(r.loi)throw new Error(r.loi);return r}
 const bao=t=>$('tb').textContent=t;
+let chon='';
+const o_=(tag,text,cha)=>{const n=document.createElement(tag);n.textContent=text;cha.append(n);return n};
+const TT={'chưa vào':['chua','✖ Chưa vào'],'đang làm':['dang','● Đang làm'],'đã nộp':['xong','✔ Đã nộp'],'quá giờ':['qua','⏰ Quá giờ, chưa nộp']};
 async function tai(){
-  const chon=$('de').value;dl=await api({viec:'gv',de:chon});
-  $('de').replaceChildren(...dl.de.map(d=>new Option(`${d.ma} · ${d.ten} ${d.mo?'(ĐANG MỞ)':''}`,d.ma)));
-  if(chon)$('de').value=chon;
-  if(!chon&&dl.de.length)return tai();
-  $('tong').textContent=['đã nộp','đang làm','quá giờ','chưa vào'].map(t=>t+': '+dl.hs.filter(h=>h[2]===t).length).join(' · ');
-  $('bang').replaceChildren(...[['Họ tên','Lớp','Trạng thái','Điểm','Rời tab'],...dl.hs].map((h,i)=>{const tr=document.createElement('tr');if(i&&h[4]>0)tr.className='xau';for(const v of h){const c=document.createElement(i?'td':'th');c.textContent=v;tr.append(c)}return tr}));
+  dl=await api({viec:'gv',de:chon});
+  if(!dl.de.some(d=>d.ma===chon)&&dl.de.length){chon=dl.de[0].ma;return tai()}
+  for(const s of document.querySelectorAll('.de')){
+    s.replaceChildren(...dl.de.map(d=>new Option(`${d.ma} · ${d.ten}${d.mo?' (ĐANG MỞ)':''}`,d.ma)));s.value=chon;
+  }
+  const n=dl.hs.length,dem=t=>dl.hs.filter(h=>h[2]===t).length,vao=n-dem('chưa vào');
+  const diem=dl.hs.filter(h=>h[2]==='đã nộp').map(h=>Number(h[3]));
+  $('tong').replaceChildren();
+  for(const[t,v]of[['Tổng học sinh',n],['Tỉ lệ tham gia',n?Math.round(vao/n*100)+'%':'-'],['Chưa vào',dem('chưa vào')],['Đang làm',dem('đang làm')],['Đã nộp',dem('đã nộp')],['Quá giờ',dem('quá giờ')],['Điểm trung bình',diem.length?(diem.reduce((a,b)=>a+b,0)/diem.length).toFixed(2):'-']]){const d=o_('div','',$('tong'));o_('b',v,d);o_('span',t,d)}
+  $('bang').replaceChildren();
+  const dau=o_('tr','',$('bang'));['#','Họ tên','Lớp','Trạng thái','Điểm','Rời tab'].forEach(t=>o_('th',t,dau));
+  dl.hs.forEach((h,i)=>{const tr=o_('tr','',$('bang'));tr.className=TT[h[2]][0];[i+1,h[0],h[1],TT[h[2]][1],h[3],h[4]>0?`⚠️ ${h[4]} lần`:h[4]].forEach(v=>o_('td',v,tr))});
 }
 const lam=f=>async()=>{try{bao('…');await f();bao('✔')}catch(e){bao('❌ '+e.message)}};
 $('vao').onclick=lam(async()=>{await tai();$('nd').hidden=false;clearInterval(timer);timer=setInterval(()=>tai().catch(e=>bao(e.message)),15000)});
-$('de').onchange=lam(tai);
-$('bat').onclick=lam(async()=>{await api({viec:'mo',de:$('de').value});await tai()});
-$('taode').onclick=lam(async()=>{await api({viec:'taode',ma:$('ma').value,ten:$('ten').value,phut:$('phut').value,lop:$('lop').value});await tai();$('de').value=$('ma').value.trim();await tai()});
+for(const x of document.querySelectorAll('.de'))x.onchange=lam(async()=>{chon=x.value;await tai()});
+for(const x of document.querySelectorAll('.bat'))x.onclick=lam(async()=>{await api({viec:'mo',de:chon});await tai()});
+$('luu').onclick=lam(async()=>{const ma=$('ma').value.trim();await api({viec:'taode',ma,ten:$('ten').value,phut:$('phut').value,lop:$('lop').value});chon=ma;await tai()});
+for(const b of document.querySelectorAll('.tabs button'))b.onclick=()=>{for(const x of document.querySelectorAll('.tabs button')){x.classList.toggle('on',x===b);$(x.dataset.t).hidden=x!==b}};
 $('loai').onchange=()=>{const th=$('loai').value==='th';$('test').hidden=!th;$('abcd').hidden=th};
 $('them').onclick=lam(async()=>{
-  const o={viec:'them',de:$('de').value,loai:$('loai').value,cd:$('cd').value,hoi:$('hoi').value,chon:['A','B','C','D'].map(i=>$(i).value),da:$('da').value};
+  const o={viec:'them',de:chon,loai:$('loai').value,cd:$('cd').value,hoi:$('hoi').value,chon:['A','B','C','D'].map(i=>$(i).value),da:$('da').value};
   if(o.loai==='th')o.test=$('test').value.split(/^---\s*$/m).map(k=>k.split(/^=>\s*$/m).map(x=>x.trim()));
   await api(o);['hoi','A','B','C','D','da','test'].forEach(i=>$(i).value='');
 });
