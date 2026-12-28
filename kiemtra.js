@@ -57,16 +57,16 @@ function show() {
     items.push([m, ok, id]);
     return c;
   };
-  mix(de.cau, c => c.id).forEach((c, n) => {
+  mix(de.cau, c => String(c.id).replace(/[abcd]$/, '')).forEach((c, n) => {
     const box = card('c' + c.id, n + 1, () => done(c));
-    el('p', `Câu ${n + 1}${c.dungSai ? ' (Đúng/Sai)' : ''}. ${c.hoi}`, box);
+    hienDe(box, `Câu ${n + 1}. `, c.hoi);
     if (c.dungSai) c.chon.forEach((t, k) => {
       const row = el('div', '', box); row.className = 'ds'; el('span', `${'abcd'[k]}) ${t}`, row);
       for (const v of ['Đ', 'S']) radio(row, c.id + '-' + k, v === 'Đ' ? 'Đúng' : 'Sai', (st.tl[c.id] || '----')[k] === v, () => {
         const a = [...(st.tl[c.id] || '----')]; a[k] = v; st.tl[c.id] = a.join(''); paint();
       });
     });
-    else mix(['A', 'B', 'C', 'D'], l => c.id + l).forEach(l =>
+    else (c.haiY ? ['A', 'B'] : mix(['A', 'B', 'C', 'D'], l => c.id + l)).forEach(l =>
       radio(el('div', '', box), c.id, c.chon['ABCD'.indexOf(l)], st.tl[c.id] === l, () => { st.tl[c.id] = l; paint(); }));
   });
   de.bai.forEach((b, n) => {
@@ -84,6 +84,22 @@ function show() {
     if (confirm((thieu.length ? `⚠️ CHƯA LÀM XONG: ${thieu.join(', ')}\n` : '') + (co.length ? `🚩 Đang gắn cờ: ${co.join(', ')}\n` : '') + 'Nộp bài? Nộp rồi không sửa được.')) submit();
   };
   page.scrollTop = y;
+}
+// Dòng nào là code thì gom vào khung riêng
+function hienDe(box, so, text) {
+  const laCode = l => /^(\s+\S|(for|if|while|def|elif|else|print|return|import)\b|[A-Za-z_]\w*\s*([-+*/]?=|\.\w|\[|\())/.test(l);
+  const lines = text.split('\n').map(l => l.replace(/^ (?=\S)/, '')), khoi = [];
+  const them = (code, l) => {
+    const cuoi = khoi[khoi.length - 1];
+    if (cuoi && cuoi.code === code) cuoi.l.push(l); else khoi.push({ code, l: [l] });
+  };
+  for (const l of lines) {
+    const m = lines.length > 1 && l.match(/^(.*\))\s+(in ra gì.*)$/i);
+    if (m) { them(true, m[1]); them(false, 'Đoạn code trên in ra gì?'); }
+    else them(lines.length > 1 && laCode(l), l);
+  }
+  if (khoi[0].code) khoi.unshift({ code: false, l: ['Cho đoạn code:'] });
+  khoi.forEach((k, i) => el(k.code ? 'pre' : 'p', (i ? '' : so) + k.l.join('\n'), box));
 }
 function radio(parent, name, text, checked, pick) {
   const lab = el('label', '', parent), i = document.createElement('input');
@@ -142,6 +158,7 @@ document.addEventListener('visibilitychange', () => {
   if (!leftAt) return;
   const giay = Math.round((Date.now() - leftAt) / 1000); leftAt = 0; st.roi.giay += giay;
   st.roi.khai.push(`${new Date().toLocaleTimeString('vi-VN')} rời ${giay}s`); keep();
+  api({ viec: 'roi', ma: st.ma, de: st.de, roi: st.roi }).catch(() => {});
   warn.textContent = ''; warn.hidden = false;
   const box = el('div', '', warn);
   el('h2', '⚠️ Em vừa rời trang làm bài', box);
